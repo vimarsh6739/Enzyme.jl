@@ -13,7 +13,7 @@ function test_to_vec(x)
     return EnzymeTestUtils.test_approx(x2, x)
 end
 
-@testset "to_vec" begin
+@testset "CUDA to_vec" begin
     @testset "array of floats" begin
         @testset for T in (Float32, Float64, ComplexF32, ComplexF64),
                 sz in (2, (2, 3), (2, 3, 4))
@@ -92,7 +92,9 @@ end
             v, from_vec = to_vec(y)
             @test v == x2
             y2 = from_vec(v)
-            @test Base.dataids(y2.a) == Base.dataids(y2.b)
+            # `Base.dataids` is objectid-based for GPU arrays, so compare the device
+            # pointers instead to check that the reconstruction shares memory
+            @test pointer(y2.a) == pointer(y2.b)
         end
     end
 end
